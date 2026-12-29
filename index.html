@@ -72,7 +72,7 @@ function ver(c){
  $('estado').textContent=c.nombre;
  let v=$('video'),url=c.url;
  if(url.endsWith('.ts'))url=url.replace('.ts','.m3u8');
- if(url.startsWith('http://'))url='https://corsproxy.io/?url='+encodeURIComponent(url);
+ url='https://michi-puente.fabian-alejandro-saul.workers.dev/?url='+encodeURIComponent(url);
  if(window.Hls&&Hls.isSupported()){
   if(window.h)window.h.destroy();
   window.h=new Hls();window.h.loadSource(url);window.h.attachMedia(v);
