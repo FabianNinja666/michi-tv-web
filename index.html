@@ -30,7 +30,86 @@ $('entrar').onclick=async()=>{
  localStorage.setItem('m3u',link);
  $('estado').textContent='Cargando canales... 😈';
  try{
-  let txt=await(await fetch(link)).text();
+  <!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MICHI SATAN NINJA TV</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
+<style>
+body{background:#000;color:#fff;font-family:Arial;margin:0;padding:24px}
+h1{color:#ff2e88;text-align:center;font-size:42px}
+input,button{font-size:24px;padding:16px;border-radius:14px;border:3px solid #7b1fa2;width:100%;box-sizing:border-box;margin:8px 0}
+input{background:#1e0633;color:#fff}
+button{background:#7b1fa2;color:#fff;cursor:pointer}
+button:focus,input:focus{outline:5px solid #ff2e88;background:#ff2e88}
+video{width:100%;height:55vh;background:#000}
+#lista button{text-align:left;background:#1e0633}
+#estado{color:#00e676;font-size:22px;text-align:center}
+</style></head><body>
+<h1>😈 MICHI SATAN NINJA TV 🐱</h1>
+<input id="m3u" placeholder="🔗 Pega aquí tu link M3U">
+<button id="entrar">ENTRAR 🔥</button>
+<p id="estado">Para LG, Samsung y TV con navegador 🥷</p>
+<video id="video" controls autoplay></video>
+<input id="buscar" placeholder="🔎 Buscar canal...">
+<div id="lista"></div>
+<script>
+let canales=[];
+const $=id=>document.getElementById(id);
+$('m3u').value=localStorage.getItem('m3u')||'';
+const puentes=[
+ u=>u,
+ u=>'https://corsproxy.io/?url='+encodeURIComponent(u),
+ u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),
+ u=>'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u)
+];
+async function bajar(u){
+ for(let p of puentes){
+  try{
+   let r=await fetch(p(u));
+   if(!r.ok)continue;
+   let t=await r.text();
+   if(t.includes('#EXTM3U')||t.includes('#EXTINF'))return t;
+  }catch(e){}
+ }
+ throw new Error('no');
+}
+$('entrar').onclick=async()=>{
+ let link=$('m3u').value.trim(); if(!link)return;
+ localStorage.setItem('m3u',link);
+ $('estado').textContent='Cargando canales... 😈';
+ try{
+  let txt=await bajar(link);
+  canales=[]; let nombre='Canal';
+  txt.split('\n').forEach(l=>{l=l.trim();
+   if(l.startsWith('#EXTINF'))nombre=l.split(',').pop();
+   else if(l.startsWith('http'))canales.push({nombre,url:l});});
+  $('estado').textContent='✅ '+canales.length+' canales cargados';
+  mostrar('');
+ }catch(e){$('estado').textContent='❌ No cargó. El servidor puede bloquear navegador.';}
+};
+function mostrar(q){
+ $('lista').innerHTML='';
+ canales.filter(c=>c.nombre.toLowerCase().includes(q.toLowerCase()))
+ .slice(0,500).forEach(c=>{
+  let b=document.createElement('button');
+  b.textContent='📺 '+c.nombre;
+  b.onclick=()=>ver(c);
+  $('lista').appendChild(b);});
+}
+$('buscar').oninput=e=>mostrar(e.target.value);
+function ver(c){
+ $('estado').textContent='▶ '+c.nombre;
+ let v=$('video'),url=c.url;
+ if(url.endsWith('.ts'))url=url.replace('.ts','.m3u8');
+ if(url.startsWith('http://'))url='https://corsproxy.io/?url='+encodeURIComponent(url);
+ if(window.Hls&&Hls.isSupported()){
+  if(window.h)window.h.destroy();
+  window.h=new Hls();window.h.loadSource(url);window.h.attachMedia(v);
+ }else v.src=url;
+ v.play(); v.focus();
+}
+</script></body></html>
   canales=[]; let nombre='Canal';
   txt.split('\n').forEach(l=>{l=l.trim();
    if(l.startsWith('#EXTINF'))nombre=l.split(',').pop();
